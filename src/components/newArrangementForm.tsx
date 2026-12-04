@@ -21,6 +21,7 @@ export const NewArrangementFormModal = (props: IProps) => {
       id: "",
       startTime: "",
       title: "",
+      location: "",
       description: "",
       createdAt: new Date(),
       createdByEmail: props.user.email ?? undefined,
@@ -80,7 +81,7 @@ export const NewArrangementFormModal = (props: IProps) => {
     <FormContainer>
       <h2>{props.arrangement ? "Endre på ditta!" : "Lag splitter ny!"}</h2>{" "}
       <form onSubmit={handleSubmit}>
-        <Label htmlFor="startTime">Når?</Label>
+        <Label htmlFor="startTime">Torsdag?</Label>
         <Input
           type="datetime-local"
           id="startTime"
@@ -95,6 +96,15 @@ export const NewArrangementFormModal = (props: IProps) => {
           id="title"
           name="title"
           value={formData.title}
+          onChange={handleChange}
+          required
+        />
+        <Label htmlFor="location">Mumbai</Label>
+        <Input
+          type="text"
+          id="location"
+          name="location"
+          value={formData.location}
           onChange={handleChange}
           required
         />

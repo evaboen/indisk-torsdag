@@ -92,6 +92,12 @@ export const Arrangement = (props: IArrangementProps) => {
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <h2>{props.arrangement.title}</h2> <p>{startTime}</p>
         </div>
+        {props.arrangement.location && (
+          <p style={{ marginTop: -10 }}>
+            <b>Mumbai: </b>
+            {props.arrangement.location}
+          </p>
+        )}
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <ProfilePictureAndName email={props.arrangement.createdByEmail} />
           {arrangementOwner && (

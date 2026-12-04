@@ -12,12 +12,19 @@ export default function ArrangementsList(props: IProps) {
   const [arrangements, setArrangements] = useState<IArrangement[]>([]);
 
   useEffect(() => {
-    const loadArrangements = async () => {
-      const data = await fetchData(props.user.email);
-      setArrangements(data);
-    };
+    let cancelled = false;
 
-    loadArrangements();
+    // Re-run fetchData whenever anything in Arrangements changes,
+    // so attend/not attend shows up without a page refresh.
+    const unsubscribe = onSnapshot(collection(db, "Arrangements"), async () => {
+      const data = await fetchData(props.user.email);
+      if (!cancelled) setArrangements(data);
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [props.user.email]);
 
   return (

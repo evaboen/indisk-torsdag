@@ -23,6 +23,7 @@ export type IArrangement = {
   id: string;
   startTime: string;
   title: string;
+  location: string;
   description: string;
   createdAt: Date;
   createdByEmail: string;
