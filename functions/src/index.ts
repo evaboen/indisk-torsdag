@@ -4,7 +4,7 @@ import { logger } from "firebase-functions";
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
-import { onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 
 // Firestore is in eur3, so functions live in the closest supported region.
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
@@ -119,23 +119,21 @@ export const notifyOnNewComment = onDocumentCreated(
 );
 
 // Notify guests when an arrangement is published, and new guests added afterwards.
-export const notifyGuestsOnPublish = onDocumentUpdated(
+export const notifyGuestsOnInvite = onDocumentWritten(
   "Arrangements/{arrangementId}",
   async (event) => {
     const before = event.data?.before.data();
     const after = event.data?.after.data();
 
-    if (!before || !after) return;
-    if (after.published !== true) return;
+    // Deleted arrangement: nothing to do.
+    if (!after) return;
 
     const arrangementId = event.params.arrangementId;
+    const isNew = !before;
     const afterGuests: string[] = after.guestList ?? [];
-    const justPublished = before.published !== true;
+    const beforeGuests: string[] = before?.guestList ?? [];
 
-    // Just published: everyone on the list. Already published: only newly added guests.
-    const beforeGuests: string[] = justPublished
-      ? []
-      : (before.guestList ?? []);
+    // New arrangement: everyone on the list. Update: only newly added guests.
     const guests = afterGuests.filter((email) => !beforeGuests.includes(email));
 
     if (guests.length === 0) return;
@@ -154,14 +152,18 @@ export const notifyGuestsOnPublish = onDocumentUpdated(
       }
     }
 
-    if (targets.length === 0) return;
+    if (targets.length === 0) {
+      logger.info("No guests with registered devices", {
+        arrangementId,
+        guests,
+      });
+      return;
+    }
 
-    const title = justPublished
-      ? "Nytt arrangement publisert! 🍛"
+    const title = isNew
+      ? "Nytt arrangement! 🍛"
       : "Du er lagt til på et arrangement! 🍛";
-    const body = justPublished
-      ? `${after.title ?? "Et nytt arrangement"} er publisert. Du står på gjestelisten!`
-      : `Du står nå på gjestelisten til ${after.title ?? "et arrangement"}.`;
+    const body = `Du står på gjestelisten til ${after.title ?? "et arrangement"}.`;
 
     const response = await getMessaging().sendEachForMulticast({
       tokens: targets.map((target) => target.token),
@@ -178,7 +180,7 @@ export const notifyGuestsOnPublish = onDocumentUpdated(
 
     logger.info("Sent guest notifications", {
       arrangementId,
-      justPublished,
+      isNew,
       successCount: response.successCount,
       failureCount: response.failureCount,
     });
