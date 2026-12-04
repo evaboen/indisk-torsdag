@@ -118,7 +118,7 @@ export const notifyOnNewComment = onDocumentCreated(
   },
 );
 
-// Notify guests when an arrangement is published.
+// Notify guests when an arrangement is published, and new guests added afterwards.
 export const notifyGuestsOnPublish = onDocumentUpdated(
   "Arrangements/{arrangementId}",
   async (event) => {
@@ -126,17 +126,22 @@ export const notifyGuestsOnPublish = onDocumentUpdated(
     const after = event.data?.after.data();
 
     if (!before || !after) return;
-
-    // Only notify when published changes from false to true.
-    if (before.published === true || after.published !== true) return;
+    if (after.published !== true) return;
 
     const arrangementId = event.params.arrangementId;
-    const attending: string[] = after.attendingEmails ?? [];
+    const afterGuests: string[] = after.guestList ?? [];
+    const justPublished = before.published !== true;
 
-    if (attending.length === 0) return;
+    // Just published: everyone on the list. Already published: only newly added guests.
+    const beforeGuests: string[] = justPublished
+      ? []
+      : (before.guestList ?? []);
+    const guests = afterGuests.filter((email) => !beforeGuests.includes(email));
+
+    if (guests.length === 0) return;
 
     const userSnaps = await db.getAll(
-      ...attending.map((email) => db.collection("Users").doc(email)),
+      ...guests.map((email) => db.collection("Users").doc(email)),
     );
 
     const targets: { email: string; token: string }[] = [];
@@ -151,8 +156,12 @@ export const notifyGuestsOnPublish = onDocumentUpdated(
 
     if (targets.length === 0) return;
 
-    const title = "Nytt arrangement publisert! 🍛";
-    const body = `${after.title ?? "Et nytt arrangement"} er publisert. Du står på gjestelisten!`;
+    const title = justPublished
+      ? "Nytt arrangement publisert! 🍛"
+      : "Du er lagt til på et arrangement! 🍛";
+    const body = justPublished
+      ? `${after.title ?? "Et nytt arrangement"} er publisert. Du står på gjestelisten!`
+      : `Du står nå på gjestelisten til ${after.title ?? "et arrangement"}.`;
 
     const response = await getMessaging().sendEachForMulticast({
       tokens: targets.map((target) => target.token),
@@ -167,8 +176,9 @@ export const notifyGuestsOnPublish = onDocumentUpdated(
       },
     });
 
-    logger.info("Sent arrangement publication notifications", {
+    logger.info("Sent guest notifications", {
       arrangementId,
+      justPublished,
       successCount: response.successCount,
       failureCount: response.failureCount,
     });
