@@ -118,6 +118,18 @@ export const Arrangement = (props: IArrangementProps) => {
       </TitleDiv>
 
       <p>{props.arrangement.description}</p>
+      {props.arrangement.food && (
+        <p style={{ marginTop: -10 }}>
+          <b>Saritas: </b>
+          {props.arrangement.food}
+        </p>
+      )}
+      {props.arrangement.culture && (
+        <p style={{ marginTop: -10 }}>
+          <b>Kul Tur: </b>
+          {props.arrangement.culture}
+        </p>
+      )}
       <div style={{ display: "flex" }}>
         <AttendingList
           header="På meldt"

@@ -22,6 +22,8 @@ export const NewArrangementFormModal = (props: IProps) => {
       startTime: "",
       title: "",
       location: "",
+      food: "",
+      culture: "",
       description: "",
       createdAt: new Date(),
       createdByEmail: props.user.email ?? undefined,
@@ -99,12 +101,30 @@ export const NewArrangementFormModal = (props: IProps) => {
           onChange={handleChange}
           required
         />
-        <Label htmlFor="location">Mumbai</Label>
+        <Label htmlFor="location">Mumbai?</Label>
         <Input
           type="text"
           id="location"
           name="location"
           value={formData.location}
+          onChange={handleChange}
+          required
+        />
+        <Label htmlFor="food">Saritas?</Label>
+        <Input
+          type="text"
+          id="food"
+          name="food"
+          value={formData.food}
+          onChange={handleChange}
+          required
+        />
+        <Label htmlFor="culture">Kultur?</Label>
+        <Input
+          type="text"
+          id="culture"
+          name="culture"
+          value={formData.culture}
           onChange={handleChange}
           required
         />

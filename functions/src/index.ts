@@ -160,9 +160,8 @@ export const notifyGuestsOnInvite = onDocumentWritten(
       return;
     }
 
-    const title = isNew
-      ? "Nytt arrangement! 🍛"
-      : "Du er lagt til på et arrangement! 🍛";
+    const title = "Nytt arrangement! 🍛";
+
     const body = `Du står på gjestelisten til ${after.title ?? "et arrangement"}.`;
 
     const response = await getMessaging().sendEachForMulticast({

@@ -24,6 +24,8 @@ export type IArrangement = {
   startTime: string;
   title: string;
   location: string;
+  food: string;
+  culture: string;
   description: string;
   createdAt: Date;
   createdByEmail: string;
